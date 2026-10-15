@@ -1,4 +1,5 @@
 import type { Commit } from "../scan/types.js";
+import { isAiCoAuthored } from "./ai.js";
 import { lineWeight, meaningfulFiles } from "./commit-weight.js";
 import { isProgrammingLanguage, languageOf } from "./languages.js";
 import { isConventional, LANGUAGE_MIN_LINES } from "./stats.js";
@@ -14,6 +15,7 @@ export const THRESHOLDS = {
   centurionCommits: 1_000,
   veteranYears: 5,
   conventionalCommits: 100,
+  aiCommits: 100,
 } as const;
 
 interface Definition {
@@ -78,6 +80,8 @@ const DEFINITIONS: Definition[] = [
   { id: "pipeline-architect", kind: "first", name: "Pipeline Architect", description: "Set up your first CI pipeline", icon: "gear", rarity: "rare", evaluate: fromFirst("ci") },
   { id: "schema-whisperer", kind: "first", name: "Schema Whisperer", description: "Wrote your first database migration", icon: "gem", rarity: "common", evaluate: fromFirst("migration") },
   { id: "type-safe", kind: "first", name: "Type Safe", description: "Wrote your first TypeScript file", icon: "shield", rarity: "common", evaluate: fromFirst("typescript") },
+  { id: "spellbook", kind: "first", name: "Spellbook", description: "Wrote your first instructions for an AI coding agent", icon: "book", rarity: "rare", evaluate: fromFirst("agent-instructions") },
+  { id: "familiar-summoned", kind: "first", name: "Familiar Summoned", description: "Built your first AI agent tooling: an MCP config, a skill or a custom agent", icon: "ghost", rarity: "epic", evaluate: fromFirst("agent-tooling") },
   {
     id: "code-janitor", kind: "milestone", name: "Code Janitor", description: `Deleted ${THRESHOLDS.janitorDeletedLines.toLocaleString("en-US")} lines. Less is more.`, icon: "broom", rarity: "epic",
     evaluate: fromCount(THRESHOLDS.janitorDeletedLines, deletedLines, (stats) => stats.deleted),
@@ -121,6 +125,10 @@ const DEFINITIONS: Definition[] = [
   {
     id: "clear-messenger", kind: "milestone", name: "Clear Messenger", description: `${THRESHOLDS.conventionalCommits} conventional commit messages`, icon: "quill", rarity: "rare",
     evaluate: fromCount(THRESHOLDS.conventionalCommits, (commit) => (isConventional(commit.subject) ? 1 : 0), (stats) => stats.conventionalCommits),
+  },
+  {
+    id: "co-op-mode", kind: "milestone", name: "Co-op Mode", description: `${THRESHOLDS.aiCommits} commits co-authored with an AI`, icon: "robot", rarity: "rare",
+    evaluate: fromCount(THRESHOLDS.aiCommits, (commit) => (isAiCoAuthored(commit) ? 1 : 0), (stats) => stats.aiCommits),
   },
   {
     id: "veteran", kind: "milestone", name: "Veteran", description: `Committed code in ${THRESHOLDS.veteranYears} different years`, icon: "shield", rarity: "epic",

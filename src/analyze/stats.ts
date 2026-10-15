@@ -1,4 +1,5 @@
 import type { Commit } from "../scan/types.js";
+import { isAiCoAuthored } from "./ai.js";
 import { editedFileCount, lineWeight, meaningfulFiles } from "./commit-weight.js";
 import { isProgrammingLanguage, languageOf } from "./languages.js";
 import type { BiggestCommit, Stats, Streak, YearStats } from "./types.js";
@@ -6,6 +7,7 @@ import type { BiggestCommit, Stats, Streak, YearStats } from "./types.js";
 const NIGHT_OWL_END_HOUR = 5;
 const WEEKS_PER_YEAR = 53;
 const MS_PER_DAY = 86_400_000;
+const RECENT_WINDOW_MS = 365 * MS_PER_DAY;
 /** A language counts once you have written this many lines of it. Filters out one-off config tweaks. */
 export const LANGUAGE_MIN_LINES = 200;
 const CONVENTIONAL_COMMIT = /^(feat|fix|chore|docs|refactor|test|perf|build|ci|style|revert)(\(.+\))?!?:/;
@@ -63,6 +65,10 @@ export function computeStats(commits: Commit[]): Stats {
   let nightOwlCommits = 0;
   let weekendCommits = 0;
   let conventionalCommits = 0;
+  let aiCommits = 0;
+  let recentCommits = 0;
+  let recentAiCommits = 0;
+  const lastCommitTime = commits.at(-1)?.authoredAt.getTime() ?? 0;
   let biggestCommit: BiggestCommit | null = null;
 
   for (const commit of commits) {
@@ -87,6 +93,12 @@ export function computeStats(commits: Commit[]): Stats {
     if (isConventional(commit.subject)) {
       conventionalCommits += 1;
       bucket.conventional += 1;
+    }
+    const aiCoAuthored = isAiCoAuthored(commit);
+    if (aiCoAuthored) aiCommits += 1;
+    if (lastCommitTime - commit.authoredAt.getTime() < RECENT_WINDOW_MS) {
+      recentCommits += 1;
+      if (aiCoAuthored) recentAiCommits += 1;
     }
     const edited = editedFileCount(commit);
     if (!biggestCommit || edited > biggestCommit.files) {
@@ -143,6 +155,9 @@ export function computeStats(commits: Commit[]): Stats {
     nightOwlCommits,
     weekendCommits,
     conventionalCommits,
+    aiCommits,
+    recentCommits,
+    recentAiCommits,
     biggestCommit,
     disciplineLines,
     years,

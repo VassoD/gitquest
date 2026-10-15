@@ -10,7 +10,7 @@ It runs locally. Your code and history never leave your machine. The only thing 
 
 - **Character sheet**: level, XP and a class (Frontend Illusionist, Backend Blacksmith, Test Paladin, Mobile Ranger, Lore Keeper...) based on what you write. See [classes](#classes).
 - **Journey map**: every week since your first commit, with gold "boss fight" weeks where you unlocked something.
-- **Achievements**: 14 of them, from First Blood (your first test) to Refactor Boss (100+ files in one commit). Locked ones show your progress. See [the full list](#achievements).
+- **Achievements**: 17 of them, from First Blood (your first test) to Refactor Boss (100+ files in one commit). Locked ones show your progress. See [the full list](#achievements).
 - **Quest log**: one chapter per year, written from your stats.
 - **README cards**: a player card, an achievement strip and a mini badge, as SVG.
 
@@ -25,6 +25,8 @@ It runs locally. Your code and history never leave your machine. The only thing 
 | Pipeline Architect | Rare | Set up your first CI pipeline (GitHub Actions, GitLab CI or CircleCI). |
 | Schema Whisperer | Common | Write your first database migration (a file in a `migrations/` folder). |
 | Type Safe | Common | Write your first TypeScript file. |
+| Spellbook | Rare | Write your first instructions for an AI coding agent (`CLAUDE.md`, `AGENTS.md`, `GEMINI.md`, `.cursorrules`, `.cursor/rules/`, `.github/copilot-instructions.md`). |
+| Familiar Summoned | Epic | Build your first AI agent tooling: an MCP config (`.mcp.json`), a skill (`SKILL.md`), or a Claude Code agent, command or hook in `.claude/`. |
 | Code Janitor | Epic | Delete 10,000 lines. Less is more. |
 | Refactor Boss | Legendary | Edit 100+ files in a single commit. |
 | Polyglot | Epic | Write real code in 5 languages, at least 200 lines each. Config and markup like YAML or HTML don't count. |
@@ -32,15 +34,17 @@ It runs locally. Your code and history never leave your machine. The only thing 
 | Weekend Warrior | Common | Make 100 commits on a Saturday or Sunday. |
 | Unbroken | Epic | Commit 30 days in a row. |
 | Centurion | Rare | Reach 1,000 commits. |
+| Co-op Mode | Rare | Make 100 commits co-authored with an AI: Claude, Copilot, Cursor, Codex, Gemini, Devin and others, read from `Co-authored-by` trailers. |
 | Clear Messenger | Rare | Write 100 [conventional commit](https://www.conventionalcommits.org) messages (`feat:`, `fix:`...). |
 | Veteran | Epic | Commit code in 5 different years. |
 
 ### Classes
 
-Your class comes from the lines you added, grouped by the kind of code. The first rule that matches wins.
+Most classes come from the lines you added, grouped by the kind of code. AI Summoner looks at your commits instead. The first rule that matches wins.
 
 | Class | Rule |
 | --- | --- |
+| AI Summoner | Half or more of your commits from the last year are co-authored with an AI (at least 20 commits). |
 | DevOps Warlock | 25%+ infra: Shell, YAML, Terraform, Dockerfiles. |
 | Data Alchemist | 25%+ data: SQL, R, notebooks. |
 | Mobile Ranger | 25%+ mobile: Swift, Dart, or anything under `ios/` or `android/`. |

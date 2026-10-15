@@ -22,10 +22,15 @@ export function computeLevel(stats: Stats, achievements: Achievement[]): Level {
 
 const CLASS_SHARE_THRESHOLD = 0.25;
 const DOMINANT_SHARE_THRESHOLD = 0.6;
+/** Share of the last year's commits that must be AI co-authored, and the fewest commits to judge it on. */
+const AI_SHARE_THRESHOLD = 0.5;
+const AI_MIN_RECENT_COMMITS = 20;
 /** Share of frontend lines that are stylesheets for a frontend player to count as a styling specialist. */
 const STYLE_SHARE_THRESHOLD = 0.4;
 
 export function computeClassName(stats: Stats): string {
+  const { recentCommits, recentAiCommits } = stats;
+  if (recentCommits >= AI_MIN_RECENT_COMMITS && recentAiCommits / recentCommits >= AI_SHARE_THRESHOLD) return "AI Summoner";
   const lines = stats.disciplineLines;
   const total = Object.values(lines).reduce((sum, count) => sum + count, 0);
   if (!total) return "Code Adventurer";

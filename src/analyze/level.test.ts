@@ -46,6 +46,24 @@ describe("computeClassName", () => {
     expect(computeClassName(stats)).toBe("Frontend Illusionist");
   });
 
+  it("should call a player whose recent commits are mostly AI co-authored an AI summoner", () => {
+    const coAuthors = ["Claude <noreply@anthropic.com>"];
+    const commits = [
+      ...Array.from({ length: 20 }, () => makeCommit("2025-03-01", { coAuthors }, [{ path: "a.tsx", added: 100 }])),
+      ...Array.from({ length: 10 }, () => makeCommit("2025-04-01", {}, [{ path: "a.tsx", added: 100 }])),
+    ];
+    expect(computeClassName(computeStats(commits))).toBe("AI Summoner");
+  });
+
+  it("should ignore AI commits from more than a year before the last commit", () => {
+    const coAuthors = ["Claude <noreply@anthropic.com>"];
+    const commits = [
+      ...Array.from({ length: 30 }, () => makeCommit("2023-01-01", { coAuthors }, [{ path: "a.tsx", added: 100 }])),
+      ...Array.from({ length: 30 }, () => makeCommit("2025-04-01", {}, [{ path: "a.tsx", added: 100 }])),
+    ];
+    expect(computeClassName(computeStats(commits))).toBe("Frontend Illusionist");
+  });
+
   it("should fall back when there is no code", () => {
     expect(computeClassName(computeStats([]))).toBe("Code Adventurer");
   });

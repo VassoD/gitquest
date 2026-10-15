@@ -18,6 +18,8 @@ export interface Commit {
   /** Day of week in the author's own timezone, 0 is Sunday. */
   localWeekday: number;
   subject: string;
+  /** Values of the commit's Co-authored-by trailers, like "Claude <noreply@anthropic.com>". */
+  coAuthors: string[];
   files: FileChange[];
   createdPaths: string[];
 }

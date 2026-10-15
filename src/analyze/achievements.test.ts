@@ -44,6 +44,27 @@ describe("evaluateAchievements", () => {
   });
 });
 
+describe("AI achievements", () => {
+  it.each([
+    ["spellbook", "CLAUDE.md"],
+    ["spellbook", ".github/copilot-instructions.md"],
+    ["spellbook", ".cursor/rules/style.mdc"],
+    ["familiar-summoned", ".mcp.json"],
+    ["familiar-summoned", ".claude/skills/deploy/SKILL.md"],
+    ["familiar-summoned", ".claude/agents/reviewer.md"],
+  ])("should unlock %s when %s is created", (id, path) => {
+    const achievements = achievementsFor([makeCommit("2025-05-01", { createdPaths: [path] }, [{ path }])]);
+    expect(achievements.get(id)?.unlocked).toBe(true);
+  });
+
+  it("should unlock Co-op Mode once enough commits have an AI co-author", () => {
+    const coAuthors = ["Claude <noreply@anthropic.com>"];
+    const commits = Array.from({ length: THRESHOLDS.aiCommits }, () => makeCommit("2025-05-01", { coAuthors }));
+    expect(achievementsFor(commits).get("co-op-mode")?.unlocked).toBe(true);
+    expect(achievementsFor(commits.slice(1)).get("co-op-mode")?.unlocked).toBe(false);
+  });
+});
+
 describe("Polyglot", () => {
   it("should unlock on the commit that brought in the fifth language", () => {
     const languages = ["a.ts", "b.py", "c.go", "d.rs", "e.rb"];

@@ -15,6 +15,7 @@ export function makeCommit(localDate: string, overrides: Partial<Commit> = {}, f
     localHour: 12,
     localWeekday: new Date(`${localDate}T00:00:00Z`).getUTCDay(),
     subject: "update",
+    coAuthors: [],
     files: files.map((file) => ({ path: "src/index.ts", added: 10, deleted: 0, isBinary: false, ...file })),
     createdPaths: [],
     ...overrides,

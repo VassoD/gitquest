@@ -1,14 +1,14 @@
 import { describe, expect, it } from "vitest";
-import { FIELD_SEPARATOR as F, parseGitLog, RECORD_SEPARATOR as R, resolveRenamedPath } from "./parse-git-log.js";
+import { CO_AUTHOR_SEPARATOR, FIELD_SEPARATOR as F, parseGitLog, RECORD_SEPARATOR as R, resolveRenamedPath } from "./parse-git-log.js";
 
 describe("parseGitLog", () => {
   const output = [
-    `${R}abc123${F}Me@Example.com${F}Me Myself${F}2021-03-14T01:30:00+02:00${F}feat: add login`,
+    `${R}abc123${F}Me@Example.com${F}Me Myself${F}2021-03-14T01:30:00+02:00${F}Claude <noreply@anthropic.com>${CO_AUTHOR_SEPARATOR}Sam <sam@example.com>${F}feat: add login`,
     "12\t3\tsrc/login.ts",
     "-\t-\tassets/logo.png",
     " create mode 100644 src/login.test.ts",
     "",
-    `${R}def456${F}me@example.com${F}Me Myself${F}2021-03-15T10:00:00-05:00${F}fix: typo`,
+    `${R}def456${F}me@example.com${F}Me Myself${F}2021-03-15T10:00:00-05:00${F}${F}fix: typo`,
     "1\t1\tREADME.md",
   ].join("\n");
 
@@ -35,6 +35,13 @@ describe("parseGitLog", () => {
 
   it("should record created files from the summary", () => {
     expect(parseGitLog(output, "r")[0]?.createdPaths).toEqual(["src/login.test.ts"]);
+  });
+
+  it("should read co-authors from the trailers", () => {
+    const [first, second] = parseGitLog(output, "r");
+    expect(first?.coAuthors).toEqual(["Claude <noreply@anthropic.com>", "Sam <sam@example.com>"]);
+    expect(first?.subject).toBe("feat: add login");
+    expect(second?.coAuthors).toEqual([]);
   });
 
   it("should skip records with a broken header", () => {

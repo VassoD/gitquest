@@ -2,9 +2,10 @@ import type { Commit, FileChange } from "./types.js";
 
 export const RECORD_SEPARATOR = "\x1e";
 export const FIELD_SEPARATOR = "\x1f";
+export const CO_AUTHOR_SEPARATOR = "\x1d";
 
 /** Pass to `git log --pretty=format:` so parseGitLog can split the output. */
-export const GIT_LOG_FORMAT = `${RECORD_SEPARATOR}%H${FIELD_SEPARATOR}%ae${FIELD_SEPARATOR}%an${FIELD_SEPARATOR}%aI${FIELD_SEPARATOR}%s`;
+export const GIT_LOG_FORMAT = `${RECORD_SEPARATOR}%H${FIELD_SEPARATOR}%ae${FIELD_SEPARATOR}%an${FIELD_SEPARATOR}%aI${FIELD_SEPARATOR}%(trailers:key=Co-authored-by,valueonly,separator=%x1d)${FIELD_SEPARATOR}%s`;
 
 const NUMSTAT_LINE = /^(\d+|-)\t(\d+|-)\t(.+)$/;
 const CREATE_LINE = /^ create mode \d+ (.+)$/;
@@ -25,7 +26,7 @@ export function resolveRenamedPath(rawPath: string): string {
 }
 
 function parseHeader(header: string, repo: string): Omit<Commit, "files" | "createdPaths"> | null {
-  const [hash, authorEmail, authorName = "", isoDate, ...subjectParts] = header.split(FIELD_SEPARATOR);
+  const [hash, authorEmail, authorName = "", isoDate, coAuthors = "", ...subjectParts] = header.split(FIELD_SEPARATOR);
   if (!hash || !authorEmail || !isoDate) return null;
   const authoredAt = new Date(isoDate);
   if (Number.isNaN(authoredAt.getTime())) return null;
@@ -40,6 +41,7 @@ function parseHeader(header: string, repo: string): Omit<Commit, "files" | "crea
     localHour: Number(isoDate.match(ISO_HOUR)?.[1] ?? authoredAt.getUTCHours()),
     localWeekday: new Date(`${localDate}T00:00:00Z`).getUTCDay(),
     subject: subjectParts.join(FIELD_SEPARATOR),
+    coAuthors: coAuthors.split(CO_AUTHOR_SEPARATOR).map((coAuthor) => coAuthor.trim()).filter(Boolean),
   };
 }
 

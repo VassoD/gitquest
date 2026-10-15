@@ -15,6 +15,16 @@ export const FIRST_RULES: FirstRule[] = [
   { key: "typescript", label: "First TypeScript file", pattern: /\.tsx?$/ },
   { key: "readme", label: "First README", pattern: /(^|\/)README(\.md)?$/i },
   { key: "infra", label: "First infrastructure as code", pattern: /\.tf$|(^|\/)(serverless|vercel|fly)\.(ya?ml|json|toml)$/ },
+  {
+    key: "agent-instructions",
+    label: "First AI agent instructions",
+    pattern: /(^|\/)(CLAUDE|AGENTS|GEMINI)\.md$|(^|\/)\.(cursorrules|windsurfrules)$|(^|\/)\.cursor\/rules\/|(^|\/)\.github\/copilot-instructions\.md$/,
+  },
+  {
+    key: "agent-tooling",
+    label: "First custom AI agent tooling",
+    pattern: /(^|\/)\.mcp\.json$|(^|\/)\.(cursor|vscode)\/mcp\.json$|(^|\/)SKILL\.md$|(^|\/)\.claude\/(agents|commands|skills|hooks)\//,
+  },
 ];
 
 /** Commits must be sorted oldest first. */

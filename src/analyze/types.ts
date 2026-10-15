@@ -2,7 +2,7 @@ export type Rarity = "common" | "rare" | "epic" | "legendary";
 
 export type IconName =
   | "sword" | "box" | "broom" | "crown" | "scroll" | "moon" | "gear"
-  | "gem" | "flame" | "star" | "shield" | "quill" | "sun";
+  | "gem" | "flame" | "star" | "shield" | "quill" | "sun" | "book" | "ghost" | "robot";
 
 export interface First {
   key: string;
@@ -51,6 +51,11 @@ export interface Stats {
   nightOwlCommits: number;
   weekendCommits: number;
   conventionalCommits: number;
+  /** Commits with an AI coding tool as co-author. */
+  aiCommits: number;
+  /** Commits in the year leading up to the last one, to tell how someone works today. */
+  recentCommits: number;
+  recentAiCommits: number;
   biggestCommit: BiggestCommit | null;
   disciplineLines: Record<string, number>;
   years: YearStats[];
