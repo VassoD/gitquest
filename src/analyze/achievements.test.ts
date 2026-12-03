@@ -65,6 +65,31 @@ describe("AI achievements", () => {
   });
 });
 
+describe("Factory achievements", () => {
+  it("should unlock Poka-yoke when a blocking git hook is created", () => {
+    const path = ".githooks/pre-commit";
+    expect(achievementsFor([makeCommit("2026-02-01", { createdPaths: [path] }, [{ path }])]).get("poka-yoke")?.unlocked).toBe(true);
+  });
+
+  it("should unlock Kaizen on the fix that reached the threshold", () => {
+    const fixes = Array.from({ length: THRESHOLDS.kaizenCommits }, (_, index) =>
+      makeCommit(`2026-03-${String(index + 1).padStart(2, "0")}`, { subject: "fix: handle the empty state" }, [{ path: "src/a.ts" }, { path: "AGENTS.md" }]),
+    );
+    const kaizen = achievementsFor(fixes).get("kaizen");
+    expect(kaizen?.unlocked).toBe(true);
+    expect(kaizen?.unlockedAt?.toISOString().slice(0, 10)).toBe(`2026-03-${String(THRESHOLDS.kaizenCommits).padStart(2, "0")}`);
+    expect(achievementsFor(fixes.slice(1)).get("kaizen")?.unlocked).toBe(false);
+  });
+
+  it("should unlock Token Miser on the commit that traded a rule for a test", () => {
+    const commit = makeCommit("2026-04-01", {}, [
+      { path: "CLAUDE.md", added: 0, deleted: 3 },
+      { path: "src/format.test.ts", added: 30, deleted: 0 },
+    ]);
+    expect(achievementsFor([commit]).get("token-miser")?.unlockedAt?.toISOString().slice(0, 10)).toBe("2026-04-01");
+  });
+});
+
 describe("Polyglot", () => {
   it("should unlock on the commit that brought in the fifth language", () => {
     const languages = ["a.ts", "b.py", "c.go", "d.rs", "e.rb"];

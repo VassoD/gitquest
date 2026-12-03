@@ -10,7 +10,7 @@ It runs locally. Your code and history never leave your machine. The only thing 
 
 - **Character sheet**: level, XP and a class (Frontend Illusionist, Backend Blacksmith, Test Paladin, Mobile Ranger, Lore Keeper...) based on what you write. See [classes](#classes).
 - **Journey map**: every week since your first commit, with gold "boss fight" weeks where you unlocked something.
-- **Achievements**: 17 of them, from First Blood (your first test) to Refactor Boss (100+ files in one commit). Locked ones show your progress. See [the full list](#achievements).
+- **Achievements**: 20 of them, from First Blood (your first test) to Refactor Boss (100+ files in one commit). Locked ones show your progress. See [the full list](#achievements).
 - **Quest log**: one chapter per year, written from your stats.
 - **README cards**: a player card, an achievement strip and a mini badge, as SVG.
 
@@ -37,6 +37,11 @@ It runs locally. Your code and history never leave your machine. The only thing 
 | Co-op Mode | Rare | Make 100 commits co-authored with an AI: Claude, Copilot, Cursor, Codex, Gemini, Devin and others, read from `Co-authored-by` trailers. |
 | Clear Messenger | Rare | Write 100 [conventional commit](https://www.conventionalcommits.org) messages (`feat:`, `fix:`...). |
 | Veteran | Epic | Commit code in 5 different years. |
+| Poka-yoke | Rare | Commit your first hook that can block a mistake: a `pre-commit`, `pre-push` or `commit-msg` hook in `.githooks/` or `.husky/`, a pre-commit or lefthook config, or an agent hook in `.claude/hooks/` or `.cursor/hooks.json`. Hooks that only report, like `post-commit`, don't count. |
+| Kaizen | Epic | Make 10 fixes (`fix:` commits) that also change the factory: agent rules, skills or hooks. |
+| Token Miser | Legendary | In one commit, shrink an agent rule or skill and grow a script, test, linter rule or hook. A rule the model had to remember becomes one it can't skip. |
+
+The last three come from compound engineering: every fix should also improve the factory that writes the code. They only see what is committed, so hooks and rules kept in `~/.claude` or `.claude/settings.json` don't count.
 
 ### Classes
 

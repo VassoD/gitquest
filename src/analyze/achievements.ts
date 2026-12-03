@@ -1,6 +1,7 @@
 import type { Commit } from "../scan/types.js";
 import { isAiCoAuthored } from "./ai.js";
 import { lineWeight, meaningfulFiles } from "./commit-weight.js";
+import { isKaizenCommit, isTokenMiserCommit } from "./factory.js";
 import { isProgrammingLanguage, languageOf } from "./languages.js";
 import { isConventional, LANGUAGE_MIN_LINES } from "./stats.js";
 import type { Achievement, AchievementKind, First, IconName, Rarity, Stats } from "./types.js";
@@ -16,6 +17,7 @@ export const THRESHOLDS = {
   veteranYears: 5,
   conventionalCommits: 100,
   aiCommits: 100,
+  kaizenCommits: 10,
 } as const;
 
 interface Definition {
@@ -69,6 +71,13 @@ function fromFirst(key: string): Definition["evaluate"] {
 
 function fromCount(target: number, valueOf: (commit: Commit) => number, current: (stats: Stats) => number): Definition["evaluate"] {
   return ({ commits, stats }) => ({ current: current(stats), target, unlockedAt: dateReached(commits, target, valueOf) });
+}
+
+function fromFirstCommit(matches: (commit: Commit) => boolean): Definition["evaluate"] {
+  return ({ commits }) => {
+    const first = commits.find(matches);
+    return { current: first ? 1 : 0, target: 1, unlockedAt: first?.authoredAt ?? null };
+  };
 }
 
 const deletedLines = (commit: Commit): number =>
@@ -129,6 +138,19 @@ const DEFINITIONS: Definition[] = [
   {
     id: "co-op-mode", kind: "milestone", name: "Co-op Mode", description: `${THRESHOLDS.aiCommits} commits co-authored with an AI`, icon: "robot", rarity: "rare",
     evaluate: fromCount(THRESHOLDS.aiCommits, (commit) => (isAiCoAuthored(commit) ? 1 : 0), (stats) => stats.aiCommits),
+  },
+  { id: "poka-yoke", kind: "first", name: "Poka-yoke", description: "Committed your first hook that can block a mistake: pre-commit, pre-push or an agent hook", icon: "shield", rarity: "rare", evaluate: fromFirst("guardrail") },
+  {
+    id: "token-miser", kind: "first", name: "Token Miser", description: "Shrank an agent rule and added a script, test, linter rule or hook in the same commit", icon: "gem", rarity: "legendary",
+    evaluate: fromFirstCommit(isTokenMiserCommit),
+  },
+  {
+    id: "kaizen", kind: "milestone", name: "Kaizen", description: `${THRESHOLDS.kaizenCommits} fixes that also changed the factory: agent rules, skills or hooks`, icon: "gear", rarity: "epic",
+    evaluate: ({ commits }) => ({
+      current: commits.filter(isKaizenCommit).length,
+      target: THRESHOLDS.kaizenCommits,
+      unlockedAt: dateReached(commits, THRESHOLDS.kaizenCommits, (commit) => (isKaizenCommit(commit) ? 1 : 0)),
+    }),
   },
   {
     id: "veteran", kind: "milestone", name: "Veteran", description: `Committed code in ${THRESHOLDS.veteranYears} different years`, icon: "shield", rarity: "epic",
