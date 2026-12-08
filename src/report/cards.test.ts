@@ -15,6 +15,16 @@ describe("report rendering", () => {
     }
   });
 
+  it("should show every unlocked achievement on the player card, wrapping onto more rows", () => {
+    const allUnlocked = { ...profile, achievements: profile.achievements.map((achievement) => ({ ...achievement, unlocked: true })) };
+    const oneUnlocked = { ...profile, achievements: profile.achievements.map((achievement, index) => ({ ...achievement, unlocked: index === 0 })) };
+    const iconCount = (svg: string): number => svg.match(/<g><title>/g)?.length ?? 0;
+    const cardHeight = (svg: string): number => Number(svg.match(/^<svg[^>]* height="(\d+)"/)?.[1]);
+
+    expect(iconCount(renderPlayerCard(allUnlocked)), "every unlocked achievement gets an icon").toBe(allUnlocked.achievements.length);
+    expect(cardHeight(renderPlayerCard(allUnlocked)), "extra rows make the card taller").toBeGreaterThan(cardHeight(renderPlayerCard(oneUnlocked)));
+  });
+
   it("should produce valid looking SVG documents", () => {
     for (const svg of [renderPlayerCard(profile), renderAchievementStrip(profile), renderMiniBadge(profile)]) {
       expect(svg.startsWith("<svg")).toBe(true);

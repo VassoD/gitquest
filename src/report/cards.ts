@@ -18,9 +18,12 @@ const CARD = {
 } as const;
 
 const FULL_WIDTH = 495;
-const FULL_HEIGHT = 195;
+const FULL_BASE_HEIGHT = 195;
 const FULL_PADDING = 24;
-const FULL_ICON_LIMIT = 9;
+const FULL_ICON_SIZE = 36;
+const FULL_ICON_STEP = 44;
+const FULL_ICON_TOP = 138;
+const FULL_ICONS_PER_ROW = Math.floor((FULL_WIDTH - FULL_PADDING * 2 + FULL_ICON_STEP - FULL_ICON_SIZE) / FULL_ICON_STEP);
 const BADGE_TILE = 44;
 const BADGE_GAP = 8;
 const BADGE_PADDING = 12;
@@ -37,20 +40,23 @@ function unlockedCount(profile: Profile): string {
 export function renderPlayerCard(profile: Profile): string {
   const barWidth = FULL_WIDTH - FULL_PADDING * 2;
   const since = profile.stats.firstCommitAt?.getUTCFullYear();
-  const unlocked = profile.achievements.filter((achievement) => achievement.unlocked).slice(0, FULL_ICON_LIMIT);
+  const unlocked = profile.achievements.filter((achievement) => achievement.unlocked);
+  const rows = Math.max(1, Math.ceil(unlocked.length / FULL_ICONS_PER_ROW));
+  const height = FULL_BASE_HEIGHT + (rows - 1) * FULL_ICON_STEP;
   const icons = unlocked
     .map((achievement, index) => {
-      const x = FULL_PADDING + index * 44;
+      const x = FULL_PADDING + (index % FULL_ICONS_PER_ROW) * FULL_ICON_STEP;
+      const y = FULL_ICON_TOP + Math.floor(index / FULL_ICONS_PER_ROW) * FULL_ICON_STEP;
       const color = RARITY_COLORS[achievement.rarity];
-      return `<g><title>${escapeXml(achievement.name)}</title><rect x="${x}" y="138" width="36" height="36" rx="4" fill="${CARD.panel}" stroke="${color}" stroke-width="1.5"/>${iconRects(achievement.icon, color, x + 6, 144, 24)}</g>`;
+      return `<g><title>${escapeXml(achievement.name)}</title><rect x="${x}" y="${y}" width="${FULL_ICON_SIZE}" height="${FULL_ICON_SIZE}" rx="4" fill="${CARD.panel}" stroke="${color}" stroke-width="1.5"/>${iconRects(achievement.icon, color, x + 6, y + 6, 24)}</g>`;
     })
     .join("");
 
   const stat = (x: number, label: string, value: string): string =>
     `<text x="${x}" y="100" ${CARD.font} font-size="11" fill="${CARD.muted}">${label}</text><text x="${x}" y="118" ${CARD.font} font-size="15" fill="${CARD.fg}">${value}</text>`;
 
-  return `<svg xmlns="http://www.w3.org/2000/svg" width="${FULL_WIDTH}" height="${FULL_HEIGHT}" viewBox="0 0 ${FULL_WIDTH} ${FULL_HEIGHT}" shape-rendering="crispEdges" role="img" aria-label="${escapeXml(profile.player)} on gitquest: level ${profile.level.level}">
-  <rect x=".5" y=".5" width="${FULL_WIDTH - 1}" height="${FULL_HEIGHT - 1}" rx="6" fill="${CARD.bg}" stroke="${CARD.border}"/>
+  return `<svg xmlns="http://www.w3.org/2000/svg" width="${FULL_WIDTH}" height="${height}" viewBox="0 0 ${FULL_WIDTH} ${height}" shape-rendering="crispEdges" role="img" aria-label="${escapeXml(profile.player)} on gitquest: level ${profile.level.level}">
+  <rect x=".5" y=".5" width="${FULL_WIDTH - 1}" height="${height - 1}" rx="6" fill="${CARD.bg}" stroke="${CARD.border}"/>
   <text x="${FULL_PADDING}" y="36" ${CARD.font} font-size="18" font-weight="700" fill="${CARD.fg}">${escapeXml(profile.player)}</text>
   <text x="${FULL_PADDING}" y="56" ${CARD.font} font-size="12" fill="${CARD.gold}">Lv. ${profile.level.level} · ${escapeXml(profile.className)}</text>
   ${since ? `<text x="${FULL_WIDTH - FULL_PADDING}" y="36" ${CARD.font} font-size="11" fill="${CARD.muted}" text-anchor="end">since ${since}</text>` : ""}
@@ -62,7 +68,7 @@ export function renderPlayerCard(profile: Profile): string {
   <text x="230" y="118" ${CARD.font} font-size="15" fill="${CARD.added}">+${compactNumber(profile.stats.added)} <tspan fill="${CARD.deleted}">-${compactNumber(profile.stats.deleted)}</tspan></text>
   ${stat(390, "ACHIEVED", unlockedCount(profile))}
   ${icons}
-  <text x="${FULL_WIDTH - FULL_PADDING}" y="186" ${CARD.font} font-size="9" fill="${CARD.faint}" text-anchor="end">gitquest</text>
+  <text x="${FULL_WIDTH - FULL_PADDING}" y="${height - 9}" ${CARD.font} font-size="9" fill="${CARD.faint}" text-anchor="end">gitquest</text>
 </svg>`;
 }
 
